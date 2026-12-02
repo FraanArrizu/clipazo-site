@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect TikTok – Clipazo</title>
+<meta name="description" content="TikTok authorization page for Clipazo.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><img src="icon-192.png" alt="" width="36" height="36">Clipazo</a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="features.html">Features</a>
+    <a href="faq.html">FAQ</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+<main>
+<h1>Connect TikTok</h1>
+<p id="estado" class="lead">Reading the response…</p>
+
+<div class="card" id="bloque" hidden>
+  <p><strong>Copy this full URL</strong> and paste it into the terminal where you started the TikTok connection:</p>
+  <p class="url" id="url"></p>
+  <p><button id="copiar" class="button" type="button">Copy URL</button> <span class="small" id="copiado" hidden>Copied ✓</span></p>
+</div>
+
+<p class="small">This page sends and stores nothing. It only shows the address TikTok redirected you to, so you can paste it into Clipazo on your computer. The code expires in a few minutes and works only once.</p>
+
+<script>
+  // Everything happens in the browser: no server, no network calls.
+  const q = new URLSearchParams(location.search);
+  const estado = document.getElementById("estado");
+  if (q.get("code")) {
+    estado.textContent = "TikTok returned an authorization code.";
+    document.getElementById("url").textContent = location.href;
+    document.getElementById("bloque").hidden = false;
+  } else if (q.get("error")) {
+    estado.textContent = "TikTok returned an error: " + q.get("error") +
+      (q.get("error_description") ? " (" + q.get("error_description") + ")" : "");
+  } else {
+    estado.textContent = "There is no authorization code in this address. This page opens by itself when you connect Clipazo to TikTok.";
+  }
+  document.getElementById("copiar").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); } catch (e) {
+      const r = document.createRange(); r.selectNode(document.getElementById("url"));
+      getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand("copy");
+    }
+    document.getElementById("copiado").hidden = false;
+  });
+</script>
+</main>
+<footer>
+  <div><strong>Clipazo</strong> · highlight clips for streamers. An independent project, not affiliated with TikTok or Kick.</div>
+  <div class="links">
+    <a href="features.html">Features</a>
+    <a href="faq.html">FAQ</a>
+    <a href="contact.html">Contact</a>
+    <a href="terms.html">Terms of Service</a>
+    <a href="privacy.html">Privacy Policy</a>
+  </div>
+</footer>
+</body>
+</html>
